@@ -1,1 +1,68 @@
-<h1>Pipe Connect</h1><p>Game coming soon.</p>
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Connect</title>
+<style>
+  body { font-family: sans-serif; text-align: center; background: #111; color: #fff; }
+  #board { display: grid; grid-template-columns: repeat(5, 60px); gap: 2px;
+           justify-content: center; touch-action: none; user-select: none; }
+  .cell { width: 60px; height: 60px; background: #333; font-size: 44px; line-height: 60px; }
+</style>
+<h1>Pipe Connect</h1>
+<p id="msg">Drag from a dot to its twin. Fill every square.</p>
+<div id="board"></div>
+<script>
+  const size = 5;
+  const dots = { red: [0, 20], orange: [1, 24], green: [21, 23], blue: [6, 12], violet: [11, 18] };
+  const board = document.getElementById('board');
+  const paths = {};
+  let active = null;
+
+  const cells = [...Array(size * size)].map((_, i) => {
+    const el = document.createElement('div');
+    el.className = 'cell';
+    el.dataset.i = i;
+    board.appendChild(el);
+    return el;
+  });
+
+  const dotColor = i => Object.keys(dots).find(c => dots[c].includes(i));
+  const pathColor = i => Object.keys(paths).find(c => paths[c].includes(i));
+  const next = (a, b) => Math.abs(a % size - b % size) + Math.abs(Math.floor(a / size) - Math.floor(b / size)) === 1;
+  const done = c => paths[c] && paths[c].length > 1 && dots[c].includes(paths[c][0]) && dots[c].includes(paths[c].at(-1));
+
+  function draw() {
+    cells.forEach((el, i) => {
+      const color = pathColor(i);
+      el.style.background = color || '#333';
+      el.style.color = color ? '#fff' : dotColor(i);
+      el.textContent = dotColor(i) ? '●' : '';
+    });
+    const won = Object.keys(dots).every(done) && cells.every((_, i) => pathColor(i));
+    document.getElementById('msg').textContent = won ? 'You win! 🎉' : 'Drag from a dot to its twin. Fill every square.';
+  }
+
+  board.onpointerdown = e => {
+    const i = Number(e.target.dataset.i);
+    active = dotColor(i) || null;
+    if (active) paths[active] = [i];
+    draw();
+  };
+
+  window.onpointermove = e => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!active || !el || !el.dataset.i) return;
+    const i = Number(el.dataset.i), path = paths[active];
+    const back = path.indexOf(i);
+    if (back >= 0) path.length = back + 1;
+    else if (!done(active) && next(path.at(-1), i) && (!dotColor(i) || dotColor(i) === active)) {
+      const other = pathColor(i);
+      if (other) paths[other].length = paths[other].indexOf(i);
+      path.push(i);
+    }
+    draw();
+  };
+
+  window.onpointerup = window.onpointercancel = () => active = null;
+  draw();
+</script>
