@@ -2,7 +2,7 @@ version: 0.2
 phases:
   pre_build:
     commands:
-      - ACCOUNT=$(echo $CODEBUILD_BUILD_ARN | cut -d: -f5)
+      - ACCOUNT=$(echo $CODEBUILD_BUILD_ARN | cut -d':' -f5)
       - REGISTRY=$ACCOUNT.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
       - IMAGE=$REGISTRY/pipe-connect:$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
       - aws ecr get-login-password | docker login --username AWS --password-stdin $REGISTRY
