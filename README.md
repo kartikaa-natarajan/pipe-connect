@@ -1,4 +1,4 @@
-# Pipe Connect: CI/CD on AWS with automated level testing
+﻿# Pipe Connect: CI/CD on AWS with automated level testing
 
 A browser puzzle game (drag to connect matching dots and fill every square), deployed to AWS automatically on every `git push`. A build-time validator blocks unsolvable levels before they reach players.
 
@@ -14,6 +14,14 @@ A browser puzzle game (drag to connect matching dots and fill every square), dep
 4. ECS performs a rolling deployment of the new image.
 
 ## Demo
+
+### Pipeline run
+
+![Pipeline run](demo/pipeline.gif)
+
+### Playing the deployed game
+
+![Game demo](demo/game.gif)
 
 ### The game running on ECS Fargate
 
@@ -69,3 +77,4 @@ Open http://localhost:8080.
 - The game has one level.
 
 The live service is switched off between demos to avoid cost.
+
